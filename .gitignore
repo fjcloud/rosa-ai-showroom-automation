@@ -22,3 +22,6 @@ __pycache__/
 
 # Showroom local build
 www/
+
+/.cache/
+/www/

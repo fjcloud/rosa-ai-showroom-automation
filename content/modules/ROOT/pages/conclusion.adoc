@@ -1,0 +1,23 @@
+= Conclusion & Next Steps
+
+You played both roles in the workshop. As the platform engineer, you added one L40S worker, served Qwen3.8 through OpenShift AI and Models-as-a-Service, and prepared Dev Spaces with a project runbook. As the developer, you used OpenCode to generate Fortune Cookie, built it with Tekton, and deployed and updated it through your own Argo CD instance.
+
+Qwen3.8 was the coding service. The Fortune Cookie application serves local messages and does not call the model at runtime. Coding inference stayed on ROSA; the workshop template uses an external ephemeral Git service for source delivery.
+
+== Costs and environment lifetime
+
+Usage metrics explain activity. VM and disk charges continue while resources remain provisioned. The assigned RHDP environment stays available until its scheduled expiration; export code you want to keep before then.
+
+== Next steps
+
+* Move source to an internal Git service if required by your organization.
+* Add automated validation and Tekton triggers for each Git push.
+* Replace mutable `latest` image tags with immutable image digests.
+* Extend the scoped workshop identity to separate developer identities and per-team model access before sharing the platform.
+* Measure concurrency and latency before adding replicas or an autoscaler.
+
+== Resources
+
+* https://console.redhat.com/openshift/create/rosa/getstarted[Get started with ROSA, window=_blank]
+* https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed[OpenShift AI documentation, window=_blank]
+* https://opencode.ai/docs/[OpenCode documentation, window=_blank]

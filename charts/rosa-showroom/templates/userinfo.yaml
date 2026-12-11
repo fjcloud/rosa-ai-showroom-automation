@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "%s-userinfo" .Release.Name | trunc 63 | trimSuffix "-" }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    demo.redhat.com/application: rosa-showroom
+    demo.redhat.com/userinfo: ""
+data:
+  demo_title: AI-Powered Developer Platform on ROSA
+  access_instructions: Open the Showroom link in the RHDP order details and use your assigned ROSA environment.
