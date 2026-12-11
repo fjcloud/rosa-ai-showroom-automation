@@ -1,0 +1,142 @@
+= Lab 1.4 — Hand the Keys
+
+The GPU is warming Qwen3.8. Prepare a *Dev Spaces launch URL* and the project runbook for the developer in Act 2.
+
+The template is already on GitHub: https://github.com/fjcloud/go-app-template[fjcloud/go-app-template].
+
+[NOTE]
+====
+*Estimated time:* 10 minutes +
+*Persona:* Platform Engineer +
+*Deliverable:* You have read `AGENTS.md`. You can paste the Dev Spaces URL to Act 2.
+====
+
+== What the developer actually gets
+
+[cols="1,2", options="header"]
+|===
+| Path | Why it exists
+
+| `AGENTS.md`
+| The project runbook for OpenCode. Generate `main.go` / `go.mod` / `Dockerfile`, then git, ephemeral Git, and `oc`.
+
+| `opencode.json`
+| Pins OpenCode to in-cluster Qwen3.8 via MaaS. The API key is `$OPENAI_API_KEY` (injected). The OpenCode *binary* is still injected by Dev Spaces.
+
+| `devfile.yaml`
+| Dev Spaces workspace. Installs the ephemeral Git client.
+
+| `deploy/` `pipeline/` `gitops/`
+| Golden-path Kustomize. The Deployment already names the internal Tekton image. The pipeline validates that image before building; the model keeps the scaffold intact.
+|===
+
+There is no `scripts/` directory and no Ansible. Qwen3.8 follows `AGENTS.md`.
+
+== Prepare the developer's permissions
+
+From the bastion, prepare the application namespaces and inject a scoped CLI identity into Dev Spaces:
+
+[source,sh,role=execute]
+----
+python3 scripts/prepare-developer.py
+----
+
+The developer can build and deploy in the two application namespaces. They cannot create namespaces, change SCCs or create cluster-wide bindings. Image-pull permission is prepared here, not by the model. The Pipelines operator supplies its standard, non-privileged build service account permissions.
+
+The injected developer token is valid for 24 hours. Run this step before opening Dev Spaces; restart an existing workspace to receive the scoped kubeconfig.
+
+== Step 1: Read AGENTS.md
+
+Clone only if you want it on disk. On a shared workshop cluster you can also open the file on GitHub. Either way, *read it* — it is short.
+
+[source,sh,role=execute]
+----
+git clone --depth 1 https://github.com/fjcloud/go-app-template "$HOME/rosa-app-template"
+wc -l "$HOME/rosa-app-template/AGENTS.md"
+cat "$HOME/rosa-app-template/AGENTS.md"
+----
+
+Focus on these sections:
+
+* *Generate* — `main.go`, `go.mod`, `Dockerfile` with an exact two-stage template
+* *Existing scaffold* — do not rewrite `deploy/`, `pipeline/`, `gitops/`, `devfile.yaml`, or `opencode.json`
+* *Deploy* — ephemeral Git → Tekton image validation/build → Argo CD Application; the Deployment image is preconfigured
+* *Namespaces* — `$\{APP_NAME}-build` and `$\{APP_NAME}-dev` only. Never namespace `default` for the app, Argo CD, or the Application.
+
+[cols="1,2,2", options="header"]
+|===
+| Phase | What it does | Typical duration
+
+| 1. Git
+| Create a personal repo on ephemeral Git, commit, and push
+| ~30s
+
+| 2. Image
+| `oc apply -k pipeline/base` and a Tekton `PipelineRun` (git-clone + buildah)
+| 3–5 min
+
+| 3. GitOps
+| Verify the preconfigured image, then apply `gitops/base` and create the Argo CD `Application`
+| 2–3 min
+|===
+
+image::cicd-gitops.svg["Prompt to deployment",align="center",link=self]
+
+== Step 2: Confirm OpenCode is wired to MaaS
+
+OpenCode is injected from the AI tool registry you applied in Lab 1.3. The *binary* comes from the platform. The *model pin* is `opencode.json` in the template — that file wins over `~/.config/opencode`.
+
+[source,sh,role=execute]
+----
+CHE_NS=$(oc get checluster -A -o jsonpath='{.items[0].metadata.namespace}')
+
+oc get configmap opencode-workspace-config -n "$CHE_NS" \
+  -o jsonpath='{.data.opencode\.json}' | python3 -m json.tool
+----
+
+You should see `baseURL` `{env:OPENAI_BASE_URL}` (mint + `configure-platform.sh` set that env to `https://maas.<apps-domain>/llm-serving/qwen3/v1`), provider/model *name* `Qwen3.8`, API id `qwen3`, `limit.context: 262144`, and `limit.output: 32768`.
+
+[NOTE]
+====
+If you are on the shared workshop cluster, `devfile.yaml` points to the workshop’s external ephemeral Git service. Source is pushed there for Tekton to clone. A requirement to keep *all source code* inside your cluster would also require an internal Git service and an adapted template.
+====
+
+== Step 3: Copy the developer launch URL
+
+[source,sh,role=execute]
+----
+DEVSPACES_URL=$(oc get checluster -A -o jsonpath='{.items[0].status.cheURL}')
+if [[ -z "$DEVSPACES_URL" ]]; then
+  DEVSPACES_URL="https://$(oc get route devspaces -n openshift-operators \
+    -o jsonpath='{.spec.host}')"
+fi
+TEMPLATE_URL="https://github.com/fjcloud/go-app-template"
+
+echo "============================================"
+echo " Participant workspace URL:"
+echo "  $DEVSPACES_URL/#$TEMPLATE_URL?ai-provider=opencodeai/opencode"
+echo "============================================"
+----
+
+When a developer opens that URL, Dev Spaces clones the template (including `opencode.json`), injects the OpenCode binary, installs the ephemeral Git client, and opens VS Code in the browser. They talk to Qwen3.8; `AGENTS.md` is the runbook.
+
+== Act 1 complete
+
+[cols="1,2", options="header"]
+|===
+| Component | Status
+
+| GPU machine pool (1× L40S)
+| ✅ Provisioned in ROSA
+
+| Operators + dashboard
+| ✅ Dashboard URL from Lab 1.3
+
+| Qwen3.8 as Models-as-a-Service
+| ✅ Gateway + `sk-oai-` key; model finishing load in the background
+
+| Go app template
+| ✅ Short `AGENTS.md`; Dev Spaces URL ready to paste
+|===
+
+Switch persona — move on to *Act 2: first day* (Lab 2.1).
