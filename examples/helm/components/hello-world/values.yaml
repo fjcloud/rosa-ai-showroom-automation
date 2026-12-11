@@ -1,0 +1,21 @@
+# Demo application settings
+demo:
+  enabled: true
+  namespace: terminal-demo
+  appName: hello-world
+  replicas: 1
+  image: registry.redhat.io/ubi8/httpd-24:latest
+
+# User information for RHDP integration
+userInfo:
+  enabled: true
+  title: "Web Terminal Demo"
+  instructions: "Click the terminal icon (>_) in the OpenShift console to use the Web Terminal."
+
+# Injected by parent chart
+deployer:
+  domain: ""
+
+# For userinfo operator_name
+operator:
+  name: web-terminal
