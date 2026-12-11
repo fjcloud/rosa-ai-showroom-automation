@@ -1,5 +1,5 @@
 apiVersion: v2
 name: rosa-showroom
 version: 0.1.0
-description: RHDP Field Content metadata for AI-Powered Developer Platform on ROSA
+description: RHDP order metadata for the minimal Showroom demo
 type: application

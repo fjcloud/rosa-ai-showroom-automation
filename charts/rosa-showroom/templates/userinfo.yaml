@@ -7,5 +7,5 @@ metadata:
     demo.redhat.com/application: rosa-showroom
     demo.redhat.com/userinfo: ""
 data:
-  demo_title: AI-Powered Developer Platform on ROSA
-  access_instructions: Open the Showroom link in the RHDP order details and use your assigned ROSA environment.
+  demo_title: Showroom Demo
+  access_instructions: Open the Showroom link in the RHDP order details.

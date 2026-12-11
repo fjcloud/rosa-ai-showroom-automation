@@ -1,22 +1,14 @@
----
 site:
-  title: AI-Powered Developer Platform on ROSA
+  title: Showroom Demo
   start_page: modules::index.adoc
-
 content:
   sources:
-  - url: .
-    start_path: content
-
+    - url: .
+      start_path: content
 ui:
-  supplemental_files:
-  - path: img/favicon.ico
-    contents: ./content/supplemental-ui/img/favicon.ico
   bundle:
     url: https://github.com/rhpds/rhdp_showroom_theme/releases/download/v2.0.4/ui-bundle.zip
-
 runtime:
   cache_dir: ./.cache/antora
-
 output:
   dir: ./www
